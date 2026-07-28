@@ -1,0 +1,26 @@
+html, body, #root {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 100vh !important;
+  background-color: #fafafa !important;
+  font-family: Arial, sans-serif;
+  overflow-y: auto !important;  
+  overflow-x: hidden !important; 
+}
+
+::-webkit-scrollbar {
+  display: block !important;
+  width: 10px !important;
+}
+::-webkit-scrollbar-track {
+  background: #fafafa !important;
+}
+::-webkit-scrollbar-thumb {
+  background: #ccc !important;
+  border-radius: 5px !important;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #aaa !important;
+}
