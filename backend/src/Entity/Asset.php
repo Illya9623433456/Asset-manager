@@ -41,6 +41,12 @@ class Asset
     #[ORM\OneToMany(targetEntity: AssetHistory::class, mappedBy: 'asset', cascade: ['remove'])]
     private Collection $history;
 
+    /**
+     * @var Collection<int, Ticket>
+     */
+    #[ORM\OneToMany(targetEntity: Ticket::class, mappedBy: 'asset')]
+    private Collection $tickets;
+
     public function __construct(
         string $name,
         string $type,
@@ -52,6 +58,7 @@ class Asset
         $this->status = $status;
         $this->warrantyExpiryDate = $warrantyExpiryDate;
         $this->history = new ArrayCollection();
+        $this->tickets = new ArrayCollection();
     }
 
     public function updateDetails(string $name, string $type, string $status): void
@@ -130,6 +137,33 @@ class Asset
     public function setDeletedAt(?\DateTime $deletedAt): self
     {
         $this->deletedAt = $deletedAt;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Ticket>
+     */
+    public function getTickets(): Collection
+    {
+        return $this->tickets;
+    }
+
+    public function addTicket(Ticket $ticket): static
+    {
+        if (!$this->tickets->contains($ticket)) {
+            $this->tickets->add($ticket);
+            $ticket->setAsset($this);
+        }
+        return $this;
+    }
+
+    public function removeTicket(Ticket $ticket): static
+    {
+        if ($this->tickets->removeElement($ticket)) {
+            if ($ticket->getAsset() === $this) {
+                $ticket->setAsset(null);
+            }
+        }
         return $this;
     }
 }

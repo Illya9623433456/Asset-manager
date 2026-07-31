@@ -4,6 +4,7 @@ import LicenseDashboard from '../licenses/LicenseDashboard';
 import SkillDashboard from '../skills/SkillDashboard';
 import AssetHistoryDashboard from '../history/AssetHistoryDashboard';
 import ReportsView from './ReportsView';
+import HelpdeskDashboard from '../tickets/HelpdeskDashboard';
 
 export default function AdminDashboard({
   activeTab, setActiveTab,
@@ -50,6 +51,7 @@ export default function AdminDashboard({
         <button onClick={() => setActiveTab('skills')} style={{ padding: '18px 25px', border: 'none', borderBottom: activeTab === 'skills' ? '3px solid #38bdf8' : '3px solid transparent', backgroundColor: 'transparent', cursor: 'pointer', fontSize: '14px', fontWeight: '600', color: activeTab === 'skills' ? '#38bdf8' : '#94a3b8', transition: 'all 0.2s', whiteSpace: 'nowrap' }}>⚙ Kompetencje</button>
         <button onClick={() => setActiveTab('history')} style={{ padding: '18px 25px', border: 'none', borderBottom: activeTab === 'history' ? '3px solid #38bdf8' : '3px solid transparent', backgroundColor: 'transparent', cursor: 'pointer', fontSize: '14px', fontWeight: '600', color: activeTab === 'history' ? '#38bdf8' : '#94a3b8', transition: 'all 0.2s', whiteSpace: 'nowrap' }}>⏱ Historia Sprzętu</button>
         <button onClick={() => setActiveTab('reports')} style={{ padding: '18px 25px', border: 'none', borderBottom: activeTab === 'reports' ? '3px solid #38bdf8' : '3px solid transparent', backgroundColor: 'transparent', cursor: 'pointer', fontSize: '14px', fontWeight: '600', color: activeTab === 'reports' ? '#38bdf8' : '#94a3b8', transition: 'all 0.2s', whiteSpace: 'nowrap' }}>𝌆 Raporty CSV & E-mail</button>
+        <button onClick={() => setActiveTab('helpdesk')} style={{ padding: '18px 25px', border: 'none', borderBottom: activeTab === 'helpdesk' ? '3px solid #38bdf8' : '3px solid transparent', backgroundColor: 'transparent', cursor: 'pointer', fontSize: '14px', fontWeight: '600', color: activeTab === 'helpdesk' ? '#38bdf8' : '#94a3b8', transition: 'all 0.2s', whiteSpace: 'nowrap' }}>✉ Helpdesk</button>
       </nav>
 
       <div key={activeTab}>
@@ -112,10 +114,12 @@ export default function AdminDashboard({
         )}
         {activeTab === 'history' && (
           <AssetHistoryDashboard assetHistory={assetHistory} />
-        )}
-        
+        )}        
         {activeTab === 'reports' && (
           <ReportsView />
+        )}
+        {activeTab === 'helpdesk' && (
+          <HelpdeskDashboard />
         )}
       </div>
     </>

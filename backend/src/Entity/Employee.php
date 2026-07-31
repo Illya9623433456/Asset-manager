@@ -70,6 +70,12 @@ class Employee implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: AssetHistory::class, mappedBy: 'employee', cascade: ['persist'])]
     private Collection $assetHistories;
 
+    /**
+     * @var Collection<int, Ticket>
+     */
+    #[ORM\OneToMany(targetEntity: Ticket::class, mappedBy: 'employee', orphanRemoval: true)]
+    private Collection $tickets;
+
     public function __construct(
         string $firstName,
         string $lastname,
@@ -86,6 +92,7 @@ class Employee implements UserInterface, PasswordAuthenticatedUserInterface
         $this->licenses = new ArrayCollection();
         $this->skills = new ArrayCollection();
         $this->assetHistories = new ArrayCollection();
+        $this->tickets = new ArrayCollection();
     }
 
     public function updateProfile(string $firstName, string $lastname, string $email, array $roles): void
@@ -253,6 +260,33 @@ class Employee implements UserInterface, PasswordAuthenticatedUserInterface
         $this->mfaCode = null;
         $this->mfaExpiresAt = null;
         $this->mfaAttempts = 0;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Ticket>
+     */
+    public function getTickets(): Collection
+    {
+        return $this->tickets;
+    }
+
+    public function addTicket(Ticket $ticket): static
+    {
+        if (!$this->tickets->contains($ticket)) {
+            $this->tickets->add($ticket);
+            $ticket->setEmployee($this);
+        }
+        return $this;
+    }
+
+    public function removeTicket(Ticket $ticket): static
+    {
+        if ($this->tickets->removeElement($ticket)) {
+            if ($ticket->getEmployee() === $this) {
+                $ticket->setEmployee(null);
+            }
+        }
         return $this;
     }
 }
