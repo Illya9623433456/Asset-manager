@@ -16,6 +16,7 @@ function App() {
   const [allLicenses, setAllLicenses] = useState([])
   const [skills, setSkills] = useState([])
   const [assetHistory, setAssetHistory] = useState([])
+  const [ticketStats, setTicketStats] = useState(null)
   const [activeTab, setActiveTab] = useState('employees') 
   const [error, setError] = useState(null)
   const [user, setUser] = useState(null)
@@ -86,6 +87,15 @@ function App() {
     apiFetch('/skills').then(data => setSkills(data)).catch(err => console.error(err))
   }
 
+  const fetchTicketStats = () => {
+    apiFetch('/tickets/statistics')
+      .then(data => setTicketStats(data))
+      .catch(err => {
+        console.error('Błąd pobierania statystyk:', err);
+        setTicketStats([]); 
+      });
+  }
+
   const fetchHistory = () => {
     const today = new Date().toISOString().split('T')[0]; 
 
@@ -108,7 +118,12 @@ function App() {
   }
 
   const fetchAllData = () => {
-    fetchEmployees(); fetchAssets(); fetchLicenses(); fetchSkills(); fetchHistory();
+    fetchEmployees(); 
+    fetchAssets(); 
+    fetchLicenses(); 
+    fetchSkills(); 
+    fetchHistory();
+    fetchTicketStats(); 
   }
 
   useEffect(() => {
@@ -119,11 +134,8 @@ function App() {
 
   useEffect(() => {
     if (!user) return; 
-
     if (dataFetchedRef.current) return; 
-
     dataFetchedRef.current = true; 
-
     if (user.roles.includes('ROLE_ADMIN')) { 
       fetchAllData(); 
     } else {
@@ -146,7 +158,6 @@ function App() {
       if (fileSelectionBtn && !fileSelectionBtn.innerHTML.includes('<svg')) {
         fileSelectionBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg> Wybierz plik ze zdjęciem`;
       }
-
       const anchor = document.getElementById('html5-qrcode-anchor-scan-type-change');
       if (anchor) {
         if (anchor.innerText.includes('Scan an Image File') || anchor.innerText.includes('Wgraj plik z dysku')) {
@@ -161,7 +172,6 @@ function App() {
         }
       }
     }, 300);
-
     return () => clearInterval(intervalId);
   }, [showQrModal]);
 
@@ -172,7 +182,6 @@ function App() {
         fps: 15,
         qrbox: { width: 250, height: 250 },
       }, false);
-
       scanner.render(
         (decodedText) => {
           const match = decodedText.match(/\d+/);
@@ -186,7 +195,6 @@ function App() {
         (error) => {}
       );
     }
-
     return () => {
       if (scanner) {
         scanner.clear().catch(() => {});
@@ -389,7 +397,6 @@ function App() {
         @keyframes dropdownFadeIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
         @keyframes spinAnimation { 100% { transform: rotate(360deg); } }
         .spinner-animation { animation: spinAnimation 1s linear infinite; }
-
         tr { animation: slideInRow 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
         .profile-card { animation: slideInRow 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
         .animated-form { animation: slideDownForm 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; position: relative; z-index: 50; }
@@ -409,7 +416,6 @@ function App() {
         .react-datepicker__day:hover { background-color: rgba(56, 189, 248, 0.1) !important; color: #38bdf8 !important; border-radius: 6px !important; }
         .react-datepicker__day--selected, .react-datepicker__day--keyboard-selected { background-color: #38bdf8 !important; color: #0f172a !important; font-weight: bold !important; border-radius: 6px !important; }
         .react-datepicker__triangle { display: none !important; }
-        
         #html5-qrcode-anchor-scan-type-change {
           text-decoration: none !important;
           color: #38bdf8 !important;
@@ -428,7 +434,6 @@ function App() {
         #html5-qrcode-anchor-scan-type-change:hover {
           background: rgba(56, 189, 248, 0.2) !important;
         }
-
         #reader {
           border: none !important;
           background: transparent !important;
@@ -552,6 +557,7 @@ function App() {
         {isAdmin ? (
           <AdminDashboard
             activeTab={activeTab} setActiveTab={setActiveTab}
+            ticketStats={ticketStats}
             employees={employees} allAssets={allAssets} allLicenses={allLicenses} skills={skills} assetHistory={assetHistory}
             filteredEmployees={filteredEmployees} searchTerm={searchTerm} setSearchTerm={setSearchTerm}
             statusFilter={statusFilter} setStatusFilter={setStatusFilter} skillFilter={skillFilter} setSkillFilter={setSkillFilter}

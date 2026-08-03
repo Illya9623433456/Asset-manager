@@ -95,10 +95,12 @@ export default function UserProfile({ user, isExpiringSoonOrExpired, assetHistor
   const [formData, setFormData] = useState({ subject: '', asset_id: '', description: '' });
   const [activeChatTicketId, setActiveChatTicketId] = useState(null);
   const [toast, setToast] = useState(null);
+  
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
   };
+  
   const userAssetHistory = useMemo(() => {
     if (!user?.id || !assetHistory) return [];
     const userName = `${user.firstName} ${user.lastName}`;
@@ -355,7 +357,7 @@ export default function UserProfile({ user, isExpiringSoonOrExpired, assetHistor
                                 padding: '8px 16px', 
                                 borderRadius: '6px', 
                                 backgroundColor: '#38bdf8',
-                                color: '#0f172a',           
+                                color: '#0f172a',          
                                 border: 'none', 
                                 cursor: 'pointer', 
                                 fontWeight: '700', 

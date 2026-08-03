@@ -69,17 +69,21 @@ export default function TicketChat({ ticketId, currentUserId, onClose }) {
       if (pollInterval) clearInterval(pollInterval);
     };
   }, [ticketId, loading]);
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
+
   useEffect(() => {
     if (ticketData?.messages) scrollToBottom();
   }, [ticketData?.messages?.length]); 
+
   const getLocalTimeStr = () => {
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
   };
+
   const formatDateTime = (dateStr) => {
     if (!dateStr) return '';
     const parts = dateStr.split(' ');
@@ -449,7 +453,8 @@ export default function TicketChat({ ticketId, currentUserId, onClose }) {
               const isMine = msg.sender_id === currentUserId;
               return (
                 <div key={msg.id} style={{ display: 'flex', flexDirection: 'column', alignItems: isMine ? 'flex-end' : 'flex-start' }}>
-                  <div onClick={() => setSelectedMsg(msg)} className="msg-bubble" style={{ maxWidth: '75%', padding: '10px 14px', borderRadius: isMine ? '16px 16px 4px 16px' : '16px 16px 16px 4px', background: isMine ? '#0ea5e9' : '#1e293b', border: isMine ? 'none' : '1px solid #334155', color: '#fff', fontSize: '14px', lineHeight: '1.4', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.2)' }}>
+                  {/* TUTAJ ZMIENIONO KOLORY TŁA I TEKSTU DLA DYMKÓW CZATU */}
+                  <div onClick={() => setSelectedMsg(msg)} className="msg-bubble" style={{ maxWidth: '75%', padding: '10px 14px', borderRadius: isMine ? '16px 16px 4px 16px' : '16px 16px 16px 4px', background: isMine ? '#38bdf8' : '#334155', border: isMine ? 'none' : '1px solid #475569', color: isMine ? '#0f172a' : '#f8fafc', fontWeight: isMine ? '500' : '400', fontSize: '14px', lineHeight: '1.4', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.2)' }}>
                     {renderMessageContent(msg.content)}
                   </div>
                   <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', display: 'flex', gap: '8px' }}>

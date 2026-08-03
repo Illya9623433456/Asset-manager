@@ -7,6 +7,7 @@ use App\Dto\CreateTicketDto;
 use App\Dto\AddTicketMessageDto;
 use App\Dto\UpdateTicketStatusDto;
 use App\Entity\Ticket;
+use App\Repository\TicketRepository;
 use App\Service\TicketService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -24,6 +25,19 @@ class TicketApiController extends AbstractController
         private readonly TicketService $ticketService,
         private readonly SerializerInterface $serializer
     ) {}
+    #[Route('/statistics', name: 'statistics', methods: ['GET'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function getStatistics(TicketRepository $ticketRepository): JsonResponse
+    {
+        $stats = $ticketRepository->getTicketStatistics();
+        $formattedStats = array_map(function($stat) {
+            return [
+                'name' => $stat['name'],
+                'value' => (int) $stat['value']
+            ];
+        }, $stats);
+        return $this->json($formattedStats);
+    }
 
     #[Route('', name: 'create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
@@ -58,7 +72,8 @@ class TicketApiController extends AbstractController
         return $this->json($data);
     }
 
-    #[Route('/{id}', name: 'show', methods: ['GET'])]
+    // --- ZABEZPIECZENIE <\d+> DODANE DO DYNAMICZNYCH TRAS ---
+    #[Route('/{id<\d+>}', name: 'show', methods: ['GET'])]
     public function show(int $id): JsonResponse
     {
         $ticket = $this->ticketService->getTicket($id);
@@ -85,7 +100,7 @@ class TicketApiController extends AbstractController
         ]);
     }
 
-    #[Route('/messages/{msgId}', name: 'edit_message', methods: ['PATCH'])]
+    #[Route('/messages/{msgId<\d+>}', name: 'edit_message', methods: ['PATCH'])]
     public function editMessage(int $msgId, Request $request, \App\Repository\TicketMessageRepository $msgRepo, \Doctrine\ORM\EntityManagerInterface $em): JsonResponse
     {
         $message = $msgRepo->find($msgId);
@@ -100,7 +115,7 @@ class TicketApiController extends AbstractController
         return $this->json(['status' => 'success']);
     }
 
-    #[Route('/messages/{msgId}', name: 'delete_message', methods: ['DELETE'])]
+    #[Route('/messages/{msgId<\d+>}', name: 'delete_message', methods: ['DELETE'])]
     public function deleteMessage(int $msgId, \App\Repository\TicketMessageRepository $msgRepo, \Doctrine\ORM\EntityManagerInterface $em): JsonResponse
     {
         $message = $msgRepo->find($msgId);
@@ -114,7 +129,7 @@ class TicketApiController extends AbstractController
         return $this->json(['status' => 'success']);
     }
 
-    #[Route('/{id}/messages', name: 'add_message', methods: ['POST'])]
+    #[Route('/{id<\d+>}/messages', name: 'add_message', methods: ['POST'])]
     public function addMessage(int $id, Request $request): JsonResponse
     {
         /** @var AddTicketMessageDto $dto */
@@ -133,7 +148,7 @@ class TicketApiController extends AbstractController
         ], 201);
     }
 
-    #[Route('/{id}/status', name: 'update_status', methods: ['PATCH'])]
+    #[Route('/{id<\d+>}/status', name: 'update_status', methods: ['PATCH'])]
     public function updateStatus(int $id, Request $request): JsonResponse
     {
         /** @var UpdateTicketStatusDto $dto */
@@ -154,5 +169,5 @@ class TicketApiController extends AbstractController
             'status' => 'success',
             'message' => 'Status zmieniony na: ' . $ticket->getStatus()
         ]);
-    }    
+    }
 }

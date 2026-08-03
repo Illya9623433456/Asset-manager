@@ -26,4 +26,12 @@ class TicketRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+    public function getTicketStatistics(): array
+    {
+        return $this->createQueryBuilder('t')
+            ->select('t.status as name, COUNT(t.id) as value')
+            ->groupBy('t.status')
+            ->getQuery()
+            ->getArrayResult();
+    }
 }
